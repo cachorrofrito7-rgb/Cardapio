@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Painel da Loja | Cardápio Digital</title>
+  <meta name="theme-color" content="#E11D2A">
+  <style>
+    :root {
+      --brand: #E11D2A;
+      --brand-dark: #B9121D;
+      --bg: #F4F5F6;
+      --card: #FFFFFF;
+      --ink: #1F2328;
+      --muted: #6B7280;
+      --ok: #00A868;
+      --off: #B91C1C;
+      --gold: #9A7B2C;
+      --line: #E5E7EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+
+    /* Banner vermelho estilo print */
+    .banner {
+      position: relative;
+      height: 196px;
+      background: radial-gradient(circle at 50% 35%, #FF2A38 0%, var(--brand) 58%, var(--brand-dark) 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lights {
+      position: absolute; top: 6px; left: -10px; right: -10px; height: 14px;
+      background:
+        radial-gradient(circle, #FFD54F 3px, transparent 4px) 0 0 / 28px 14px,
+        radial-gradient(circle, #4FC3F7 3px, transparent 4px) 14px 2px / 28px 14px,
+        radial-gradient(circle, #81C784 3px, transparent 4px) 7px 1px / 28px 14px;
+      opacity: .95;
+    }
+    .top-actions { position: absolute; top: 18px; right: 14px; display: flex; gap: 10px; z-index: 3; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.92); color: var(--ink); font-size: 17px;
+      display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+    .banner-logo {
+      max-width: 210px; max-height: 112px; object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); z-index: 2; border-radius: 14px;
+    }
+
+    /* Card principal sobreposto */
+    .sheet {
+      position: relative; z-index: 4; margin: -34px 12px 0; background: var(--card);
+      border-radius: 24px 24px 18px 18px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    .store-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.14); flex: 0 0 auto; background: #fff;
+    }
+    .store-meta { flex: 1; min-width: 0; }
+    .status { font-size: 12px; font-weight: 700; color: var(--ok); }
+    .store-name { font-size: 19px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+    .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .metrics {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+    }
+    .metric { padding: 0 6px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric strong { display: block; font-size: 14px; font-weight: 800; }
+    .metric.cash strong { color: var(--ok); }
+    .metric span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Ticket dourado */
+    .ticket {
+      position: relative; margin: 14px 12px 0; background: var(--card);
+      border: 1.5px solid var(--gold); border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ticket::before, .ticket::after {
+      content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 22px; background: var(--bg); border: 1.5px solid var(--gold);
+    }
+    .ticket::before { left: -1px; border-left: 0; border-radius: 0 14px 14px 0; }
+    .ticket::after { right: -1px; border-right: 0; border-radius: 14px 0 0 14px; }
+    .ticket small { color: var(--gold); font-weight: 700; font-size: 11px; display: block; }
+    .ticket strong { font-size: 13px; display: block; word-break: break-all; }
+    .ticket p { font-size: 12px; color: var(--muted); }
+
+    .section-title { margin: 20px 12px 10px; text-align: center; font-size: 18px; font-weight: 800; }
+    .panel-card { margin: 0 12px 12px; background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: #F9FAFB; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+      font-size: 14px; background: #fff; color: var(--ink);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .km-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+
+    .btn-primary { width: 100%; padding: 13px; border: 0; border-radius: 999px; background: #141414; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-brand { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-ghost { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); }
+    .btn-upload { padding: 8px 12px; border-radius: 10px; border: 1px solid #FCD34D; background: #FEF3C7; color: #78350F; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .foto-box { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .foto-preview { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: none; }
+
+    /* Listas de itens, caixa, pedidos */
+    .item-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #FAFAFA; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .lanc-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .lanc-item:last-child { border-bottom: 0; }
+    .lanc-valor.entrada { color: var(--ok); font-weight: 800; }
+    .lanc-valor.saida { color: var(--off); font-weight: 800; }
+    .pgto-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .pgto-chip { background: #F3F4F6; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+
+    /* Horários e Pausas (admin_2.html) */
+    .hf-pausas-banner {
+      background: #F5F5F5; border-radius: 12px; padding: 14px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer; margin-bottom: 8px;
+    }
+    .hf-pausas-text { flex: 1; font-size: 13px; line-height: 1.35; color: #4D4D4D; }
+    .hf-dia-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 0; border-bottom: 1px solid #F0F0F0; cursor: pointer;
+    }
+    .hf-dia-item:last-child { border-bottom: 0; }
+    .hf-dia-nome { font-size: 15px; font-weight: 700; }
+    .hf-dia-horario { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .hf-dia-right { display: flex; align-items: center; gap: 10px; }
+    .hf-badge { min-width: 74px; text-align: center; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .hf-badge.aberta { border: 1.5px solid var(--ok); color: var(--ok); background: #fff; }
+    .hf-badge.fechada { border: 1.5px solid #DCDCDC; color: #3F3F3F; background: #fff; }
+
+    .hf-modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 1000; align-items: flex-end; justify-content: center;
+    }
+    .hf-modal-overlay.ativo { display: flex; }
+    .hf-modal-sheet {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0;
+      padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto;
+    }
+    .hf-modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .hf-close { background: none; border: 0; font-size: 22px; color: var(--muted); cursor: pointer; }
+    .hf-field-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F0F0F0; }
+    .hf-times { display: flex; gap: 10px; margin-top: 8px; }
+    .hf-times input[type="time"], .hf-input { flex: 1; padding: 10px 12px; border: 1px solid #DCDCDC; border-radius: 8px; font-size: 14px; width: 100%; }
+    .hf-pausa-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .hf-pausa-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #F0F0F0; font-size: 13px; }
+    .hf-btn-remover { background: none; border: 0; color: var(--brand); font-weight: 700; cursor: pointer; }
+
+    .hf-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .hf-switch input { opacity: 0; width: 0; height: 0; }
+    .hf-slider { position: absolute; cursor: pointer; inset: 0; background: #DCDCDC; transition: .2s; border-radius: 24px; }
+    .hf-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: .2s; border-radius: 50%; }
+    .hf-switch input:checked + .hf-slider { background: var(--ok); }
+    .hf-switch input:checked + .hf-slider:before { transform: translateX(20px); }
+
+    .msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--ok); min-height: 16px; }
+    .msg.err { color: var(--off); }
+    .hidden { display: none !important; }
+
+    body.auth-mode { padding-bottom: 24px; }
+    body.auth-mode .bottom-nav,
+    body.auth-mode .sheet .metrics,
+    body.auth-mode .ticket { display: none !important; }
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 64px; background: var(--card);
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 20;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--brand); }
+    .nav-btn span:first-child { font-size: 17px; }
+  </style>
+</head>
+<body class="auth-mode">
+  <div class="app">
+    <header class="banner">
+      <div class="lights"></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-refresh" type="button" title="Atualizar">🔄</button>
+        <button class="icon-btn" id="btn-logout" type="button" title="Sair">↪</button>
+      </div>
+      <img class="banner-logo" id="banner-logo" src="" alt="Logo" onerror="this.style.display='none'">
+    </header>
+
+    <section class="sheet">
+      <div class="store-row">
+        <img class="avatar" id="store-avatar" src="" alt="Loja" onerror="this.style.display='none'">
+        <div class="store-meta">
+          <div class="status" id="store-status">Painel Admin</div>
+          <h1 class="store-name" id="store-name">Acesso da Loja</h1>
+          <div class="store-sub" id="store-sub">Conecte-se para gerenciar a loja</div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric cash"><strong id="m-saldo">R$ 0,00</strong><span>Saldo Caixa</span></div>
+        <div class="metric"><strong id="m-prods">0</strong><span>Produtos</span></div>
+        <div class="metric"><strong id="m-orders">0</strong><span>Pedidos</span></div>
+      </div>
+    </section>
+
+    <section class="ticket">
+      <div>
+        <small>API conectada</small>
+        <strong id="ticket-api">https://www-pasteldogloria.onrender.com</strong>
+        <p id="ticket-user">Sessão não iniciada</p>
+      </div>
+      <button class="btn-ghost" type="button" onclick="copiarApi()">Copiar</button>
+    </section>
+
+    <!-- AUTH -->
+    <section id="auth-view">
+      <h2 class="section-title">Entrar ou Criar Login</h2>
+      <div class="panel-card">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-entrar" type="button" onclick="alternarModoAuth('login')">Entrar</button>
+          <button class="tab-btn" id="tab-criar" type="button" onclick="alternarModoAuth('register')">Criar Login</button>
+        </div>
+
+        <form id="login-form" onsubmit="event.preventDefault(); enviarAuth();">
+          <div class="field">
+            <label for="api-url">URL do Backend (API)</label>
+            <input type="text" id="api-url" value="https://www-pasteldogloria.onrender.com" autocomplete="url">
+          </div>
+          <div class="field">
+            <label for="login-slug">Loja (slug)</label>
+            <input type="text" id="login-slug" value="default" placeholder="Ex: default, pastel-do-gloria">
+          </div>
+          <div class="field hidden" id="box-reg-nome">
+            <label for="reg-nome">Nome do Responsável</label>
+            <input type="text" id="reg-nome" placeholder="Ex: Guilherme">
+          </div>
+          <div class="field">
+            <label for="login-user">Usuário (login)</label>
+            <input type="text" id="login-user" value="gloria" autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="login-pass">Senha</label>
+            <input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password">
+          </div>
+          <div class="field hidden" id="box-reg-confirma">
+            <label for="reg-pass-confirma">Confirmar Senha</label>
+            <input type="password" id="reg-pass-confirma" placeholder="Repita a senha">
+          </div>
+          <button type="submit" id="btn-login" class="btn-brand">Entrar no Painel</button>
+        </form>
+        <div id="login-erro" class="msg err"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin-view" class="hidden">
+
+      <!-- 1. CAIXA & PEDIDOS -->
+      <div id="sec-caixa">
+        <h2 class="section-title">Fluxo de Caixa</h2>
+        <div class="panel-card">
+          <div class="row-2" style="margin-bottom:8px;">
+            <select id="filtro-periodo-caixa" onchange="renderizarCaixa()" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);">
+              <option value="todos">Todos os lançamentos</option>
+              <option value="hoje">Somente hoje</option>
+            </select>
+            <button type="button" class="btn-ghost" onclick="carregarPainel()">Atualizar</button>
+          </div>
+          <div class="metrics" style="border-top:0;padding-top:4px;margin-top:0;">
+            <div class="metric cash"><strong id="caixa-entradas">R$ 0,00</strong><span>Entradas</span></div>
+            <div class="metric"><strong id="caixa-saidas" style="color:var(--off);">R$ 0,00</strong><span>Saídas</span></div>
+            <div class="metric"><strong id="caixa-saldo">R$ 0,00</strong><span>Saldo</span></div>
+          </div>
+          <div class="pgto-chips" id="caixa-pgtos"></div>
+
+          <div class="row-3">
+            <div class="field">
+              <label for="lanc-tipo">Tipo</label>
+              <select id="lanc-tipo"><option value="entrada">Entrada (+)</option><option value="saida">Saída (-)</option></select>
+            </div>
+            <div class="field">
+              <label for="lanc-valor">Valor (R$)</label>
+              <input type="number" step="0.5" min="0" id="lanc-valor" placeholder="45.00">
+            </div>
+            <div class="field">
+              <label for="lanc-pagamento">Pagamento</label>
+              <select id="lanc-pagamento"><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão">Cartão</option></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="lanc-categoria">Categoria</label><input id="lanc-categoria" placeholder="Troco, Venda Balcão"></div>
+            <div class="field"><label for="lanc-descricao">Descrição</label><input id="lanc-descricao" placeholder="Descrição"></div>
+          </div>
+          <button type="button" class="btn-brand" onclick="registrarLancamentoManual()">Registrar Lançamento</button>
+          <div id="msg-caixa" class="msg"></div>
+          <div id="lista-lancamentos-caixa" style="margin-top:12px;"></div>
+        </div>
+
+        <h2 class="section-title">Pedidos da Vitrine</h2>
+        <div class="panel-card" id="lista-pedidos-vitrine"></div>
+      </div>
+
+      <!-- 2. PRODUTOS & ADICIONAIS -->
+      <div id="sec-produtos" class="hidden">
+        <h2 class="section-title">Novo Item ou Combo</h2>
+        <div class="panel-card">
+          <div class="row-2">
+            <div class="field">
+              <label for="novo-cat">Categoria</label>
+              <select id="novo-cat">
+                <option value="combos">Combos</option>
+                <option value="salgados">Pastéis Salgados</option>
+                <option value="doces">Pastéis Doces</option>
+                <option value="porcoes">Porções</option>
+                <option value="bebidas">Bebidas</option>
+              </select>
+            </div>
+            <div class="field"><label for="novo-nome">Nome</label><input id="novo-nome" placeholder="Nome do item"></div>
+          </div>
+          <div class="field"><label for="novo-desc">Descrição</label><input id="novo-desc" placeholder="Descrição"></div>
+          <div class="field">
+            <label for="novo-img">Foto (upload ou URL)</label>
+            <div class="foto-box">
+              <img id="preview-novo-img" class="foto-preview" alt="Prévia">
+              <input type="file" id="file-novo-img" accept="image/*" style="display:none;" onchange="handleUploadFoto(this,'novo-img','preview-novo-img','status-novo-img')">
+              <button type="button" class="btn-upload" onclick="document.getElementById('file-novo-img').click()">📱 Foto</button>
+              <input id="novo-img" placeholder="pizza.jpg ou URL" oninput="atualizarPreviewImagem('novo-img','preview-novo-img')" style="flex:1;">
+            </div>
+            <div id="status-novo-img" class="msg"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="novo-preco">Preço Base (R$)</label><input type="number" step="0.5" min="0" id="novo-preco" value="22"></div>
+            <div class="field" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+              <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                <input type="checkbox" id="novo-tamanhos" onchange="toggleCamposTamanho('novo')" style="width:auto;"> 2 tamanhos
+              </label>
+            </div>
+          </div>
+          <div class="row-2 hidden" id="box-tamanhos-novo">
+            <div class="field"><label for="novo-medio">Médio (R$)</label><input type="number" step="0.5" min="0" id="novo-medio" value="20"></div>
+            <div class="field"><label for="novo-big">Big (R$)</label><input type="number" step="0.5" min="0" id="novo-big" value="27"></div>
+          </div>
+          <button type="button" class="btn-brand" onclick="criarProduto()">Adicionar Item</button>
+          <div id="msg-novo" class="msg"></div>
+        </div>
+
+        <h2 class="section-title">Itens Cadastrados</h2>
+        <div class="panel-card">
+          <div class="row-2" style="margin-bottom:10px;">
+            <input type="search" id="busca-item" oninput="aplicarFiltroItens()" placeholder="Buscar item..." style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);">
+            <select id="filtro-cat-item" onchange="aplicarFiltroItens()" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);">
+              <option value="todas">Todas categorias</option>
+              <option value="combos">Combos</option>
+              <option value="salgados">Salgados</option>
+              <option value="doces">Doces</option>
+              <option value="porcoes">Porções</option>
+              <option value="bebidas">Bebidas</option>
+            </select>
+          </div>
+          <div id="lista-admin"></div>
+        </div>
+
+        <h2 class="section-title">Adicionais</h2>
+        <div class="panel-card">
+          <div class="row-3">
+            <div class="field"><label for="novo-adic-nome">Nome</label><input id="novo-adic-nome" placeholder="Catupiry"></div>
+            <div class="field">
+              <label for="novo-adic-tipo">Tipo</label>
+              <select id="novo-adic-tipo"><option value="salgado">Salgado</option><option value="doce">Doce</option></select>
+            </div>
+            <div class="field"><label for="novo-adic-preco">Valor (R$)</label><input type="number" step="0.5" min="0" id="novo-adic-preco" value="5"></div>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn-brand" onclick="adicionarAdicional()">Adicionar</button>
+            <button type="button" class="btn-primary" onclick="salvarAdicionais()">Salvar Adicionais</button>
+          </div>
+          <div id="msg-adicionais" class="msg"></div>
+          <div id="lista-adicionais" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- 3. HORÁRIOS (admin_2.html) -->
+      <div id="sec-horarios" class="hidden">
+        <h2 class="section-title">Horários de funcionamento</h2>
+        <div class="panel-card">
+          <div class="hf-pausas-banner" onclick="abrirModalPausas()">
+            <div style="font-size:20px;">📅</div>
+            <div class="hf-pausas-text">Sua loja vai abrir em horários diferentes no fim do ano? Crie pausas programadas para o Natal e o Ano Novo.</div>
+            <div>›</div>
+          </div>
+          <div id="hf-lista-dias"></div>
+          <div id="msg-horarios" class="msg"></div>
+          <button type="button" class="btn-primary" style="margin-top:12px;" onclick="abrirModalTodos()">Editar todos os horários</button>
+        </div>
+      </div>
+
+      <!-- 4. ENTREGA & IMPRESSORA -->
+      <div id="sec-config" class="hidden">
+        <h2 class="section-title">Entrega por Distância (10 km)</h2>
+        <div class="panel-card">
+          <div class="hf-field-row" style="padding-top:0;">
+            <span>Cálculo de entrega ativo</span>
+            <label class="hf-switch"><input type="checkbox" id="entrega-ativa" checked><span class="hf-slider"></span></label>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="tempo-entrega-input">Tempo estimado de entrega</label>
+            <input id="tempo-entrega-input" placeholder="Ex: 45 - 70 min">
+          </div>
+          <div class="km-grid">
+            <div class="field"><label for="km-1">Até 1 km</label><input type="number" step="0.5" min="0" id="km-1"></div>
+            <div class="field"><label for="km-2">Até 2 km</label><input type="number" step="0.5" min="0" id="km-2"></div>
+            <div class="field"><label for="km-3">Até 3 km</label><input type="number" step="0.5" min="0" id="km-3"></div>
+            <div class="field"><label for="km-4">Até 4 km</label><input type="number" step="0.5" min="0" id="km-4"></div>
+            <div class="field"><label for="km-5">Até 5 km</label><input type="number" step="0.5" min="0" id="km-5"></div>
+            <div class="field"><label for="km-6">Até 6 km</label><input type="number" step="0.5" min="0" id="km-6"></div>
+            <div class="field"><label for="km-7">Até 7 km</label><input type="number" step="0.5" min="0" id="km-7"></div>
+            <div class="field"><label for="km-8">Até 8 km</label><input type="number" step="0.5" min="0" id="km-8"></div>
+            <div class="field"><label for="km-9">Até 9 km</label><input type="number" step="0.5" min="0" id="km-9"></div>
+            <div class="field"><label for="km-10">Até 10 km</label><input type="number" step="0.5" min="0" id="km-10"></div>
+          </div>
+          <button type="button" class="btn-primary" onclick="salvarEntrega()">Salvar Regras de Entrega</button>
+          <div id="msg-entrega" class="msg"></div>
+        </div>
+
+        <h2 class="section-title">Impressora Térmica</h2>
+        <div class="panel-card">
+          <div class="hf-field-row" style="padding-top:0;">
+            <span>Auto-imprimir pedido novo</span>
+            <label class="hf-switch"><input type="checkbox" id="imp-auto"><span class="hf-slider"></span></label>
+          </div>
+          <div class="row-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="imp-largura">Largura</label>
+              <select id="imp-largura"><option value="58mm">58mm</option><option value="80mm">80mm</option></select>
+            </div>
+            <div class="field">
+              <label for="imp-copias">Vias</label>
+              <select id="imp-copias"><option value="1">1 via</option><option value="2">2 vias</option></select>
+            </div>
+          </div>
+          <div class="hf-field-row">
+            <span>Imprimir observações</span>
+            <label class="hf-switch"><input type="checkbox" id="imp-obs" checked><span class="hf-slider"></span></label>
+          </div>
+          <div class="row-2" style="margin-top:12px;">
+            <button type="button" class="btn-primary" onclick="salvarConfigImpressora()">Salvar</button>
+            <button type="button" class="btn-upload" onclick="imprimirComandaTeste()">🖨️ Testar</button>
+          </div>
+          <div id="msg-impressora" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- 5. CONTA & LOGINS -->
+      <div id="sec-conta" class="hidden">
+        <h2 class="section-title">Alterar Senha</h2>
+        <div class="panel-card">
+          <div class="field"><label for="senha-usuario-alvo">Usuário</label><select id="senha-usuario-alvo"></select></div>
+          <div class="field"><label for="senha-atual">Senha Atual</label><input type="password" id="senha-atual"></div>
+          <div class="row-2">
+            <div class="field"><label for="senha-nova">Nova Senha</label><input type="password" id="senha-nova"></div>
+            <div class="field"><label for="senha-nova-confirma">Confirmar</label><input type="password" id="senha-nova-confirma"></div>
+          </div>
+          <button type="button" class="btn-primary" onclick="alterarSenhaConta()">Salvar Nova Senha</button>
+          <div id="msg-alterar-senha" class="msg"></div>
+        </div>
+
+        <h2 class="section-title">Criar Novo Login</h2>
+        <div class="panel-card">
+          <div class="row-2">
+            <div class="field"><label for="novo-usr-nome">Nome</label><input id="novo-usr-nome" placeholder="Balcão"></div>
+            <div class="field"><label for="novo-usr-login">Login</label><input id="novo-usr-login" placeholder="balcao01"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="novo-usr-senha">Senha</label><input type="password" id="novo-usr-senha"></div>
+            <div class="field">
+              <label for="novo-usr-role">Perfil</label>
+              <select id="novo-usr-role"><option value="admin">Administrador</option><option value="operador">Operador</option></select>
+            </div>
+          </div>
+          <button type="button" class="btn-brand" onclick="criarNovoUsuarioPainel()">Criar Login</button>
+          <div id="msg-novo-usuario" class="msg"></div>
+          <div id="lista-usuarios-cadastrados" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- Modais de Horários -->
+  <div class="hf-modal-overlay" id="modal-dia">
+    <div class="hf-modal-sheet">
+      <div class="hf-modal-title"><span id="titulo-modal-dia">Editar dia</span><button class="hf-close" onclick="fecharModais()">&times;</button></div>
+      <div class="hf-field-row">
+        <span>Loja aberta neste dia</span>
+        <label class="hf-switch"><input type="checkbox" id="single-aberta"><span class="hf-slider"></span></label>
+      </div>
+      <div class="hf-times" style="margin:14px 0 18px;">
+        <div style="flex:1;"><label style="font-size:12px;color:var(--muted);">Abre às</label><input type="time" id="single-abre"></div>
+        <div style="flex:1;"><label style="font-size:12px;color:var(--muted);">Fecha às</label><input type="time" id="single-fecha"></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="salvarDiaUnico()">Salvar horário</button>
+    </div>
+  </div>
+
+  <div class="hf-modal-overlay" id="modal-todos">
+    <div class="hf-modal-sheet">
+      <div class="hf-modal-title"><span>Editar todos os horários</span><button class="hf-close" onclick="fecharModais()">&times;</button></div>
+      <div id="form-todos-container"></div>
+      <button type="button" class="btn-primary" style="margin-top:14px;" onclick="salvarTodosHorarios()">Salvar alterações</button>
+    </div>
+  </div>
+
+  <div class="hf-modal-overlay" id="modal-pausas">
+    <div class="hf-modal-sheet">
+      <div class="hf-modal-title"><span>Pausas programadas</span><button class="hf-close" onclick="fecharModais()">&times;</button></div>
+      <div class="hf-pausa-form">
+        <input type="date" id="pausa-data" class="hf-input">
+        <input type="text" id="pausa-motivo" class="hf-input" placeholder="Ex.: Véspera de Natal (24/12)">
+        <button type="button" class="btn-primary" onclick="adicionarPausa()">Adicionar pausa</button>
+      </div>
+      <div id="lista-pausas-salvas"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-sec="caixa" type="button"><span>💰</span><span>Caixa</span></button>
+    <button class="nav-btn" data-sec="produtos" type="button"><span>🍔</span><span>Itens</span></button>
+    <button class="nav-btn" data-sec="horarios" type="button"><span>🕒</span><span>Horários</span></button>
+    <button class="nav-btn" data-sec="config" type="button"><span>🛵</span><span>Entrega</span></button>
+    <button class="nav-btn" data-sec="conta" type="button"><span>🔑</span><span>Conta</span></button>
+  </nav>
+
+  <script>
+    const DEFAULT_API = "https://www-pasteldogloria.onrender.com";
+    let token = "";
+    let apiBase = DEFAULT_API;
+    let usuarioLogado = "";
+    let modoAuth = "login";
+
+    try {
+      token = localStorage.getItem("pg_token") || "";
+      apiBase = localStorage.getItem("pg_api") || DEFAULT_API;
+      usuarioLogado = localStorage.getItem("pg_user") || "";
+    } catch {}
+
+    const NOMES_DIAS = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+    let configHorarios = { dias: {}, pausas: [] };
+    let diaEditando = null;
+
+    let produtosCarregados = [];
+    let adicionaisCarregados = [];
+    let usuariosCadastrados = [];
+    let lancamentosCaixa = [];
+    let pedidosVitrine = [];
+    let configImpressora = { autoImprimirNovoPedido: false, larguraPapel: "58mm", copias: 1, mostrarObservacoes: true };
+    let idsPedidosConhecidos = new Set();
+    let primeiraCargaPedidos = true;
+
+    const moeda = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const escapeHtml = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const normalizarUrlApi = v => { let u = String(v || "").trim() || DEFAULT_API; if (!/^https?:\/\//i.test(u)) u = `https://${u}`; return u.replace(/\/+$/, ""); };
+
+    document.getElementById("api-url").value = apiBase;
+    document.getElementById("ticket-api").textContent = apiBase;
+
+    async function fetchComTimeout(url, options = {}, timeoutMs = 20000) {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), timeoutMs);
+      try { return await fetch(url, { ...options, signal: c.signal }); } finally { clearTimeout(t); }
+    }
+
+    function copiarApi() { navigator.clipboard?.writeText(apiBase); }
+
+    document.querySelectorAll(".nav-btn[data-sec]").forEach(btn => {
+      btn.onclick = () => {
+        if (!token) return;
+        const s = btn.dataset.sec;
+        ["caixa","produtos","horarios","config","conta"].forEach(k => document.getElementById(`sec-${k}`).classList.toggle("hidden", k !== s));
+        document.querySelectorAll(".nav-btn[data-sec]").forEach(b => b.classList.toggle("active", b === btn));
+      };
+    });
+
+    function alternarModoAuth(novo) {
+      modoAuth = novo === "register" ? "register" : "login";
+      document.getElementById("tab-entrar").classList.toggle("active", modoAuth === "login");
+      document.getElementById("tab-criar").classList.toggle("active", modoAuth === "register");
+      document.getElementById("box-reg-nome").classList.toggle("hidden", modoAuth !== "register");
+      document.getElementById("box-reg-confirma").classList.toggle("hidden", modoAuth !== "register");
+      document.getElementById("btn-login").textContent = modoAuth === "register" ? "Criar Login e Entrar" : "Entrar no Painel";
+      document.getElementById("login-erro").textContent = "";
+    }
+
+    async function enviarAuth() {
+      const errEl = document.getElementById("login-erro");
+      apiBase = normalizarUrlApi(document.getElementById("api-url").value);
+      document.getElementById("ticket-api").textContent = apiBase;
+
+      const slug = (document.getElementById("login-slug").value.trim().toLowerCase() || "default");
+      const usuario = document.getElementById("login-user").value.trim().toLowerCase();
+      const senha = document.getElementById("login-pass").value;
+      const nome = document.getElementById("reg-nome").value.trim();
+      const confirma = document.getElementById("reg-pass-confirma").value;
+
+      if (modoAuth === "register") {
+        if (usuario.length < 3 || senha.length < 4 || senha !== confirma) {
+          errEl.textContent = "Verifique usuário (mín. 3), senha (mín. 4) e confirmação.";
+          return;
+        }
+      }
+
+      try {
+        const endpoint = modoAuth === "register" ? "/api/auth/register" : "/api/auth/login";
+        const body = modoAuth === "register" ? { slug, usuario, senha, nome } : { slug, usuario, senha };
+        const res = await fetchComTimeout(`${apiBase}${endpoint}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { errEl.textContent = data.erro || data.error || "Não foi possível autenticar."; return; }
+        token = data.token;
+        usuarioLogado = data.usuario || usuario;
+        localStorage.setItem("pg_token", token);
+        localStorage.setItem("pg_api", apiBase);
+        localStorage.setItem("pg_user", usuarioLogado);
+        errEl.textContent = "";
+        await carregarPainel();
+      } catch {
+        errEl.textContent = `Falha ao conectar em ${apiBase}.`;
+      }
+    }
+
+    function sair() {
+      token = ""; usuarioLogado = "";
+      localStorage.removeItem("pg_token"); localStorage.removeItem("pg_user");
+      document.body.classList.add("auth-mode");
+      document.getElementById("admin-view").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
+      document.getElementById("ticket-user").textContent = "Sessão não iniciada";
+    }
+    document.getElementById("btn-logout").onclick = sair;
+    document.getElementById("btn-refresh").onclick = () => { if (token) carregarPainel(); };
+
+    async function carregarPainel() {
+      const headers = { Authorization: `Bearer ${token}` };
+      let res = await fetchComTimeout(`${apiBase}/api/admin/dados`, { headers, cache: "no-store" });
+      if (res.status === 404) res = await fetchComTimeout(`${apiBase}/api/admin/produtos`, { headers, cache: "no-store" });
+      if (res.status === 401) return sair();
+      const data = await res.json();
+
+      if (data.usuarioAtual) { usuarioLogado = data.usuarioAtual; localStorage.setItem("pg_user", usuarioLogado); }
+      document.body.classList.remove("auth-mode");
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("admin-view").classList.remove("hidden");
+      document.getElementById("ticket-user").textContent = `Conectado como @${usuarioLogado || "admin"}`;
+      document.getElementById("store-name").textContent = data.loja?.nome || "Painel da Loja";
+      document.getElementById("store-sub").textContent = `@${usuarioLogado || "admin"}`;
+
+      const logoUrl = `${apiBase}/loja-logo.jpg`;
+      document.getElementById("banner-logo").src = logoUrl;
+      document.getElementById("banner-logo").style.display = "block";
+      document.getElementById("store-avatar").src = logoUrl;
+      document.getElementById("store-avatar").style.display = "block";
+
+      usuariosCadastrados = Array.isArray(data.usuarios) ? data.usuarios : [];
+      produtosCarregados = Array.isArray(data.produtos) ? data.produtos : [];
+      lancamentosCaixa = Array.isArray(data.fluxoCaixa) ? data.fluxoCaixa : [];
+      pedidosVitrine = Array.isArray(data.pedidos) ? data.pedidos : [];
+      adicionaisCarregados = (Array.isArray(data.adicionais) ? data.adicionais : (data.loja?.adicionais || []))
+        .map((a, i) => ({
+          id: String(a.id || `adic-${i+1}`), nome: String(a.nome || "").trim(),
+          tipo: String(a.tipo || "salgado").toLowerCase().includes("doce") ? "doce" : "salgado",
+          preco: Number(a.preco ?? a.valor ?? 0), ativo: a.ativo !== false
+        })).filter(a => a.nome);
+
+      document.getElementById("m-prods").textContent = produtosCarregados.length;
+      document.getElementById("m-orders").textContent = pedidosVitrine.length;
+
+      preencherConfigImpressora(data.loja || {});
+      preencherTarifas(data);
+      renderizarContaUsuarios();
+      renderizarAdicionais();
+      renderizarCaixa();
+      aplicarFiltroItens();
+      carregarHorarios();
+
+      const novos = [];
+      pedidosVitrine.forEach(p => {
+        const pid = String(p.id || "");
+        if (!pid) return;
+        if (!primeiraCargaPedidos && !idsPedidosConhecidos.has(pid)) novos.push(p);
+        idsPedidosConhecidos.add(pid);
+      });
+      primeiraCargaPedidos = false;
+      if (configImpressora.autoImprimirNovoPedido && novos.length) imprimirComandaObjeto(novos[0]);
+    }
+
+    /* UPLOAD */
+    function resolverSrcPreview(v) {
+      const l = String(v || "").trim();
+      if (!l) return "";
+      return (/^https?:\/\//i.test(l) || l.startsWith("data:")) ? l : `${apiBase}/${l.replace(/^\/+/, "")}`;
+    }
+    function atualizarPreviewImagem(inId, imgId) {
+      const img = document.getElementById(imgId);
+      const src = resolverSrcPreview(document.getElementById(inId)?.value);
+      if (!img) return;
+      if (!src) { img.style.display = "none"; return; }
+      img.onload = () => img.style.display = "block";
+      img.onerror = () => img.style.display = "none";
+      img.src = src;
+    }
+    async function handleUploadFoto(fileInput, targetId, previewId, statusId) {
+      const file = fileInput?.files?.[0];
+      if (!file) return;
+      const st = document.getElementById(statusId);
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        let finalVal = dataUrl;
+        try {
+          const res = await fetchComTimeout(`${apiBase}/api/admin/upload`, {
+            method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ imagemBase64: dataUrl, imagem: dataUrl, nomeArquivo: file.name || "foto.jpg" })
+          });
+          if (res.ok) {
+            const d = await res.json().catch(() => ({}));
+            if (d.url || d.imagem || d.caminho) finalVal = d.url || d.imagem || d.caminho;
+          }
+        } catch {}
+        document.getElementById(targetId).value = finalVal;
+        atualizarPreviewImagem(targetId, previewId);
+        if (st) st.textContent = "Foto carregada. Clique em salvar.";
+      };
+      reader.readAsDataURL(file);
+      fileInput.value = "";
+    }
+
+    /* CAIXA & PEDIDOS */
+    function isHoje(str) {
+      const d = new Date(str || 0);
+      const a = new Date();
+      return !isNaN(d) && d.getFullYear()===a.getFullYear() && d.getMonth()===a.getMonth() && d.getDate()===a.getDate();
+    }
+    function renderizarCaixa() {
+      const per = document.getElementById("filtro-periodo-caixa").value;
+      const list = per === "hoje" ? lancamentosCaixa.filter(l => isHoje(l.dataHoraLocal || l.timestamp)) : lancamentosCaixa;
+      let ent = 0, sai = 0;
+      const pg = { Pix: 0, Dinheiro: 0, "Cartão": 0 };
+      list.forEach(i => {
+        const v = Number(i.valor || 0);
+        if (i.tipo === "saida") sai += v;
+        else { ent += v; pg[i.pagamento] !== undefined ? pg[i.pagamento] += v : pg.Pix += v; }
+      });
+      const saldo = ent - sai;
+      document.getElementById("caixa-entradas").textContent = moeda(ent);
+      document.getElementById("caixa-saidas").textContent = moeda(sai);
+      document.getElementById("caixa-saldo").textContent = moeda(saldo);
+      document.getElementById("m-saldo").textContent = moeda(saldo);
+      document.getElementById("caixa-pgtos").innerHTML = `
+        <span class="pgto-chip">💵 ${moeda(pg.Dinheiro)}</span>
+        <span class="pgto-chip">💠 ${moeda(pg.Pix)}</span>
+        <span class="pgto-chip">💳 ${moeda(pg["Cartão"])}</span>`;
+      document.getElementById("lista-lancamentos-caixa").innerHTML = list.length
+        ? list.map(i => `
+          <div class="lanc-item">
+            <div><strong>${escapeHtml(i.descricao || i.categoria || "Lançamento")}</strong><div class="store-sub">${escapeHtml(i.pagamento || "Pix")} • ${escapeHtml(i.origem || "manual")}</div></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="lanc-valor ${i.tipo === "saida" ? "saida" : "entrada"}">${i.tipo === "saida" ? "-" : "+"} ${moeda(i.valor)}</span>
+              <button class="btn-ghost" type="button" onclick="excluirLancamentoCaixa('${escapeHtml(i.id)}')">×</button>
+            </div>
+          </div>`).join("")
+        : '<div class="store-sub">Nenhum lançamento.</div>';
+
+      document.getElementById("lista-pedidos-vitrine").innerHTML = pedidosVitrine.length
+        ? pedidosVitrine.map(p => `
+          <div class="item-row">
+            <div class="item-top"><strong>#${escapeHtml(p.id)} • ${escapeHtml(p.clienteNome || "Cliente")}</strong><strong>${moeda(p.total)}</strong></div>
+            <div class="store-sub">${escapeHtml(p.tipoEntrega || "Entrega")} • ${escapeHtml(p.pagamento || "Pix")}</div>
+            <button type="button" class="btn-upload" style="margin-top:8px;" onclick="imprimirPedidoPorId('${escapeHtml(p.id)}')">🖨️ Imprimir Comanda</button>
+          </div>`).join("")
+        : '<div class="store-sub">Nenhum pedido recebido ainda.</div>';
+    }
+    async function registrarLancamentoManual() {
+      const tipo = document.getElementById("lanc-tipo").value === "saida" ? "saida" : "entrada";
+      const valor = Number(document.getElementById("lanc-valor").value || 0);
+      if (valor <= 0) return;
+      const agora = new Date().toISOString();
+      const res = await fetchComTimeout(`${apiBase}/api/admin/fluxo-caixa`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          id: `fc-${Date.now()}`, tipo, valor,
+          pagamento: document.getElementById("lanc-pagamento").value,
+          categoria: document.getElementById("lanc-categoria").value.trim() || "Geral",
+          descricao: document.getElementById("lanc-descricao").value.trim() || "Lançamento",
+          dataHoraLocal: agora, origem: "manual", timestamp: agora
+        })
+      });
+      if (res.ok) {
+        document.getElementById("lanc-valor").value = "";
+        document.getElementById("lanc-descricao").value = "";
+        document.getElementById("msg-caixa").textContent = "Lançamento registrado.";
+        carregarPainel();
+      }
+    }
+    async function excluirLancamentoCaixa(id) {
+      const res = await fetchComTimeout(`${apiBase}/api/admin/fluxo-caixa/${encodeURIComponent(id)}`, {
+        method: "DELETE", headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) carregarPainel();
+    }
+
+    /* PRODUTOS & ADICIONAIS */
+    function toggleCamposTamanho(prefixo) {
+      const ck = document.getElementById(`${prefixo}-tamanhos`)?.checked;
+      const box = document.getElementById(`box-tamanhos-${prefixo}`);
+      if (box) box.classList.toggle("hidden", !ck);
+    }
+    function normalizarCat(c) {
+      const s = String(c || "").toLowerCase();
+      if (s.includes("combo")) return "combos";
+      if (s.includes("doce")) return "doces";
+      if (s.includes("porc")) return "porcoes";
+      if (s.includes("bebid")) return "bebidas";
+      return "salgados";
+    }
+    function aplicarFiltroItens() {
+      const t = (document.getElementById("busca-item")?.value || "").toLowerCase();
+      const cat = document.getElementById("filtro-cat-item")?.value || "todas";
+      const list = produtosCarregados.filter(p => (cat === "todas" || normalizarCat(p.categoria) === cat) && (!t || `${p.nome} ${p.descricao} ${p.id}`.toLowerCase().includes(t)));
+      document.getElementById("lista-admin").innerHTML = list.map(p => {
+        const disp = p.disponivel !== undefined ? Boolean(p.disponivel) : (p.ativo !== false);
+        const pb = p.precoBase ?? p.precoUnico ?? p.tamanhos?.medio ?? 0;
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <strong>${escapeHtml(p.nome)}</strong>
+              <label class="hf-switch"><input type="checkbox" ${disp ? "checked" : ""} onchange="alternarDisponibilidade('${escapeHtml(p.id)}', this.checked)"><span class="hf-slider"></span></label>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Nome</label><input id="nome-${escapeHtml(p.id)}" value="${escapeHtml(p.nome)}"></div>
+              <div class="field"><label>Preço (R$)</label><input type="number" step="0.5" id="base-${escapeHtml(p.id)}" value="${pb}"></div>
+            </div>
+            <div class="field"><label>Imagem</label><input id="img-${escapeHtml(p.id)}" value="${escapeHtml(p.imagem || "")}"></div>
+            <div class="field"><label>Descrição</label><input id="desc-${escapeHtml(p.id)}" value="${escapeHtml(p.descricao || "")}"></div>
+            <button type="button" class="btn-primary" onclick="salvarProduto('${escapeHtml(p.id)}', ${disp})">Salvar Item</button>
+          </div>`;
+      }).join("") || '<div class="store-sub">Nenhum item encontrado.</div>';
+    }
+    async function alternarDisponibilidade(id, disp) {
+      let r = await fetchComTimeout(`${apiBase}/api/admin/produtos/${id}/disponibilidade`, {
+        method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ disponivel: disp, ativo: disp })
+      });
+      if (r.status === 404) {
+        await fetchComTimeout(`${apiBase}/api/admin/produtos/${id}/toggle`, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ disponivel: disp, ativo: disp })
+        });
+      }
+      carregarPainel();
+    }
+    async function salvarProduto(id, disp) {
+      const precoBase = Number(document.getElementById(`base-${id}`).value || 0);
+      await fetchComTimeout(`${apiBase}/api/admin/produtos/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          nome: document.getElementById(`nome-${id}`).value.trim(),
+          imagem: document.getElementById(`img-${id}`).value.trim(),
+          descricao: document.getElementById(`desc-${id}`).value.trim(),
+          precoBase, precoUnico: precoBase, disponivel: disp, ativo: disp
+        })
+      });
+      carregarPainel();
+    }
+    async function criarProduto() {
+      const temTam = document.getElementById("novo-tamanhos").checked;
+      const precoBase = Number(document.getElementById("novo-preco").value || 0);
+      const pm = Number(document.getElementById("novo-medio").value || 0);
+      const pb = Number(document.getElementById("novo-big").value || 0);
+      const res = await fetchComTimeout(`${apiBase}/api/admin/produtos`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          categoria: document.getElementById("novo-cat").value,
+          nome: document.getElementById("novo-nome").value.trim(),
+          descricao: document.getElementById("novo-desc").value.trim(),
+          imagem: document.getElementById("novo-img").value.trim(),
+          precoBase, precoUnico: temTam ? null : precoBase,
+          temTamanhos: temTam, precoMedio: pm, precoBig: pb,
+          tamanhos: temTam ? { medio: pm, big: pb } : null,
+          disponivel: true, ativo: true
+        })
+      });
+      if (res.ok) {
+        document.getElementById("novo-nome").value = "";
+        document.getElementById("msg-novo").textContent = "Item adicionado.";
+        carregarPainel();
+      }
+    }
+
+    function renderizarAdicionais() {
+      document.getElementById("lista-adicionais").innerHTML = adicionaisCarregados.map((a, i) => `
+        <div class="lanc-item">
+          <div><strong>${a.tipo === "doce" ? "🍫" : "🥟"} ${escapeHtml(a.nome)}</strong><div class="store-sub">${moeda(a.preco)}</div></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label class="hf-switch"><input type="checkbox" ${a.ativo ? "checked" : ""} onchange="adicionaisCarregados[${i}].ativo=this.checked;salvarAdicionais();"><span class="hf-slider"></span></label>
+            <button class="btn-ghost" type="button" onclick="adicionaisCarregados.splice(${i},1);salvarAdicionais();">×</button>
+          </div>
+        </div>`).join("") || '<div class="store-sub">Nenhum adicional.</div>';
+    }
+    function adicionarAdicional() {
+      const nome = document.getElementById("novo-adic-nome").value.trim();
+      if (!nome) return;
+      adicionaisCarregados.push({
+        id: `adic-${Date.now()}`, nome,
+        tipo: document.getElementById("novo-adic-tipo").value,
+        preco: Number(document.getElementById("novo-adic-preco").value || 0), ativo: true
+      });
+      document.getElementById("novo-adic-nome").value = "";
+      salvarAdicionais();
+    }
+    async function salvarAdicionais() {
+      let r = await fetchComTimeout(`${apiBase}/api/admin/adicionais`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ adicionais: adicionaisCarregados })
+      });
+      if (r.status === 404) {
+        await fetchComTimeout(`${apiBase}/api/admin/loja`, {
+          method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ adicionais: adicionaisCarregados })
+        });
+      }
+      document.getElementById("msg-adicionais").textContent = "Adicionais salvos.";
+      renderizarAdicionais();
+    }
+
+    /* HORÁRIOS (admin_2.html) */
+    async function carregarHorarios() {
+      try {
+        const res = await fetchComTimeout(`${apiBase}/api/horarios`, { headers: { Authorization: `Bearer ${token}` } });
+        if (res.ok) configHorarios = await res.json();
+      } catch {}
+      renderizarListaDias();
+    }
+    function renderizarListaDias() {
+      const el = document.getElementById("hf-lista-dias");
+      el.innerHTML = "";
+      for (let i = 0; i <= 6; i++) {
+        const d = configHorarios.dias?.[i] || { nome: NOMES_DIAS[i], aberta: true, abre: "18:00", fecha: "23:00" };
+        el.innerHTML += `
+          <div class="hf-dia-item" onclick="abrirModalDia(${i})">
+            <div><div class="hf-dia-nome">${d.nome}</div><div class="hf-dia-horario">${d.aberta ? `${d.abre} às ${d.fecha}h` : "Loja fechada"}</div></div>
+            <div class="hf-dia-right"><span class="hf-badge ${d.aberta ? "aberta" : "fechada"}">${d.aberta ? "Aberta" : "Fechada"}</span><span>›</span></div>
+          </div>`;
+      }
+    }
+    function abrirModalDia(idx) {
+      diaEditando = idx;
+      const d = configHorarios.dias?.[idx] || { nome: NOMES_DIAS[idx], aberta: true, abre: "18:00", fecha: "23:00" };
+      document.getElementById("titulo-modal-dia").textContent = d.nome;
+      document.getElementById("single-aberta").checked = Boolean(d.aberta);
+      document.getElementById("single-abre").value = d.abre;
+      document.getElementById("single-fecha").value = d.fecha;
+      document.getElementById("modal-dia").classList.add("ativo");
+    }
+    async function salvarDiaUnico() {
+      configHorarios.dias = configHorarios.dias || {};
+      configHorarios.dias[diaEditando] = {
+        nome: configHorarios.dias[diaEditando]?.nome || NOMES_DIAS[diaEditando],
+        aberta: document.getElementById("single-aberta").checked,
+        abre: document.getElementById("single-abre").value,
+        fecha: document.getElementById("single-fecha").value
+      };
+      await persistirHorarios();
+      fecharModais();
+      renderizarListaDias();
+    }
+    function abrirModalTodos() {
+      const f = document.getElementById("form-todos-container");
+      f.innerHTML = "";
+      for (let i = 0; i <= 6; i++) {
+        const d = configHorarios.dias?.[i] || { nome: NOMES_DIAS[i], aberta: true, abre: "18:00", fecha: "23:00" };
+        f.innerHTML += `
+          <div style="padding:10px 0;border-bottom:1px solid #F0F0F0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${d.nome}</strong>
+              <label class="hf-switch"><input type="checkbox" id="all-aberta-${i}" ${d.aberta ? "checked" : ""}><span class="hf-slider"></span></label>
+            </div>
+            <div class="hf-times"><input type="time" id="all-abre-${i}" value="${d.abre}"><input type="time" id="all-fecha-${i}" value="${d.fecha}"></div>
+          </div>`;
+      }
+      document.getElementById("modal-todos").classList.add("ativo");
+    }
+    async function salvarTodosHorarios() {
+      configHorarios.dias = configHorarios.dias || {};
+      for (let i = 0; i <= 6; i++) {
+        configHorarios.dias[i] = {
+          nome: configHorarios.dias[i]?.nome || NOMES_DIAS[i],
+          aberta: document.getElementById(`all-aberta-${i}`).checked,
+          abre: document.getElementById(`all-abre-${i}`).value,
+          fecha: document.getElementById(`all-fecha-${i}`).value
+        };
+      }
+      await persistirHorarios();
+      fecharModais();
+      renderizarListaDias();
+    }
+    function abrirModalPausas() { renderizarPausas(); document.getElementById("modal-pausas").classList.add("ativo"); }
+    function renderizarPausas() {
+      const p = configHorarios.pausas || [];
+      document.getElementById("lista-pausas-salvas").innerHTML = p.length
+        ? p.map((x, idx) => {
+            const [a,m,d] = String(x.data || "").split("-");
+            return `<div class="hf-pausa-list-item"><div><strong>${d}/${m}/${a}</strong><div class="store-sub">${escapeHtml(x.motivo)}</div></div><button class="hf-btn-remover" onclick="removerPausa(${idx})">Remover</button></div>`;
+          }).join("")
+        : '<div class="store-sub">Nenhuma pausa programada.</div>';
+    }
+    async function adicionarPausa() {
+      const data = document.getElementById("pausa-data").value;
+      if (!data) return;
+      configHorarios.pausas = configHorarios.pausas || [];
+      configHorarios.pausas.push({ data, motivo: document.getElementById("pausa-motivo").value.trim() || "Pausa programada" });
+      await persistirHorarios();
+      document.getElementById("pausa-data").value = "";
+      document.getElementById("pausa-motivo").value = "";
+      renderizarPausas();
+    }
+    async function removerPausa(idx) { configHorarios.pausas.splice(idx, 1); await persistirHorarios(); renderizarPausas(); }
+    async function persistirHorarios() {
+      await fetchComTimeout(`${apiBase}/api/horarios`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(configHorarios)
+      });
+      document.getElementById("msg-horarios").textContent = "Horários salvos.";
+    }
+    function fecharModais() { document.querySelectorAll(".hf-modal-overlay").forEach(m => m.classList.remove("ativo")); }
+
+    /* ENTREGA & IMPRESSORA */
+    function preencherTarifas(data) {
+      const loja = data.loja || {};
+      const tk = loja.tarifaKm || {};
+      const fx = Array.isArray(data.faixasEntrega) ? data.faixasEntrega : [];
+      document.getElementById("entrega-ativa").checked = loja.entregaAtiva !== false;
+      document.getElementById("tempo-entrega-input").value = loja.tempoEntrega || "";
+      for (let km = 1; km <= 10; km++) {
+        let v = tk[String(km)];
+        if (v === undefined && fx.length) {
+          const f = fx.find(x => Number(x.ateKm) >= km) || fx[fx.length - 1];
+          v = f ? f.taxa : 0;
+        }
+        document.getElementById(`km-${km}`).value = v ?? 0;
+      }
+    }
+    async function salvarEntrega() {
+      const tarifaKm = {};
+      const faixasEntrega = [];
+      for (let km = 1; km <= 10; km++) {
+        const taxa = Number(document.getElementById(`km-${km}`).value || 0);
+        tarifaKm[String(km)] = taxa;
+        faixasEntrega.push({ ateKm: km, taxa });
+      }
+      const res = await fetchComTimeout(`${apiBase}/api/admin/entrega`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          entregaAtiva: document.getElementById("entrega-ativa").checked,
+          tempoEntrega: document.getElementById("tempo-entrega-input").value.trim(),
+          raioMaximoKm: 10, tarifaKm, faixasEntrega
+        })
+      });
+      document.getElementById("msg-entrega").textContent = res.ok ? "Entrega salva." : "Erro ao salvar.";
+    }
+    function preencherConfigImpressora(loja) {
+      const imp = loja.impressora || {};
+      configImpressora = {
+        autoImprimirNovoPedido: Boolean(imp.autoImprimirNovoPedido),
+        larguraPapel: imp.larguraPapel === "80mm" ? "80mm" : "58mm",
+        copias: Number(imp.copias) === 2 ? 2 : 1,
+        mostrarObservacoes: imp.mostrarObservacoes !== false
+      };
+      document.getElementById("imp-auto").checked = configImpressora.autoImprimirNovoPedido;
+      document.getElementById("imp-largura").value = configImpressora.larguraPapel;
+      document.getElementById("imp-copias").value = String(configImpressora.copias);
+      document.getElementById("imp-obs").checked = configImpressora.mostrarObservacoes;
+    }
+    async function salvarConfigImpressora() {
+      configImpressora = {
+        autoImprimirNovoPedido: document.getElementById("imp-auto").checked,
+        larguraPapel: document.getElementById("imp-largura").value === "80mm" ? "80mm" : "58mm",
+        copias: Number(document.getElementById("imp-copias").value) === 2 ? 2 : 1,
+        mostrarObservacoes: document.getElementById("imp-obs").checked
+      };
+      const res = await fetchComTimeout(`${apiBase}/api/admin/loja`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ impressora: configImpressora })
+      });
+      document.getElementById("msg-impressora").textContent = res.ok ? "Impressora salva." : "Erro ao salvar.";
+    }
+    function imprimirPedidoPorId(id) {
+      const p = pedidosVitrine.find(x => String(x.id) === String(id));
+      if (p) imprimirComandaObjeto(p);
+    }
+    function imprimirComandaTeste() {
+      imprimirComandaObjeto({ id: "TESTE-001", clienteNome: "Teste", pagamento: "Pix", total: 50, itens: [{ qtd: 1, nome: "Item Teste", total: 50 }] });
+    }
+    function imprimirComandaObjeto(p) {
+      const w = window.open("", "_blank", "width=360,height=600");
+      if (!w) return;
+      const itens = (p.itens || []).map(i => `<div>${i.qtd || 1}x ${escapeHtml(i.nome)} - ${moeda(i.total)}</div>`).join("");
+      w.document.write(`<pre style="font-family:monospace;font-size:13px;">PEDIDO #${escapeHtml(p.id)}\nCliente: ${escapeHtml(p.clienteNome || "")}\nPagamento: ${escapeHtml(p.pagamento || "")}\n----------------\n${itens}\n----------------\nTOTAL: ${moeda(p.total)}</pre>`);
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+
+    /* CONTA */
+    function renderizarContaUsuarios() {
+      const lista = usuariosCadastrados.length ? usuariosCadastrados : (usuarioLogado ? [{ usuario: usuarioLogado, nome: usuarioLogado, role: "admin" }] : []);
+      document.getElementById("senha-usuario-alvo").innerHTML = lista.map(u => `<option value="${escapeHtml(u.usuario)}">@${escapeHtml(u.usuario)}</option>`).join("");
+      document.getElementById("lista-usuarios-cadastrados").innerHTML = lista.map(u => `<div class="lanc-item"><strong>@${escapeHtml(u.usuario)} (${escapeHtml(u.nome || u.usuario)})</strong><span class="pgto-chip">${u.role === "operador" ? "Operador" : "Admin"}</span></div>`).join("");
+    }
+    async function alterarSenhaConta() {
+      const res = await fetchComTimeout(`${apiBase}/api/auth/senha`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          usuarioAlvo: document.getElementById("senha-usuario-alvo").value,
+          senhaAtual: document.getElementById("senha-atual").value,
+          novaSenha: document.getElementById("senha-nova").value
+        })
+      });
+      document.getElementById("msg-alterar-senha").textContent = res.ok ? "Senha alterada." : "Erro ao alterar senha.";
+    }
+    async function criarNovoUsuarioPainel() {
+      const res = await fetchComTimeout(`${apiBase}/api/admin/usuarios`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          nome: document.getElementById("novo-usr-nome").value.trim(),
+          usuario: document.getElementById("novo-usr-login").value.trim().toLowerCase(),
+          senha: document.getElementById("novo-usr-senha").value,
+          role: document.getElementById("novo-usr-role").value
+        })
+      });
+      document.getElementById("msg-novo-usuario").textContent = res.ok ? "Login criado." : "Erro ao criar login.";
+      if (res.ok) carregarPainel();
+    }
+
+    if (token) carregarPainel();
+  </script>
+</body>
+</html>
