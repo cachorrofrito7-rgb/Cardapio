@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cardápio Digital</title>
+  <meta name="theme-color" content="#E11D2A">
+  <style>
+    :root {
+      --brand: #E11D2A;
+      --brand-dark: #B9121D;
+      --bg: #F4F5F6;
+      --card: #FFFFFF;
+      --ink: #1F2328;
+      --muted: #6B7280;
+      --ok: #00A868;
+      --off: #B91C1C;
+      --gold: #9A7B2C;
+      --line: #E5E7EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 92px; -webkit-tap-highlight-color: transparent; }
+
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+
+    /* Banner vermelho */
+    .banner {
+      position: relative;
+      height: 196px;
+      background: radial-gradient(circle at 50% 35%, #FF2A38 0%, var(--brand) 58%, var(--brand-dark) 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lights {
+      position: absolute; top: 6px; left: -10px; right: -10px; height: 14px;
+      background:
+        radial-gradient(circle, #FFD54F 3px, transparent 4px) 0 0 / 28px 14px,
+        radial-gradient(circle, #4FC3F7 3px, transparent 4px) 14px 2px / 28px 14px,
+        radial-gradient(circle, #81C784 3px, transparent 4px) 7px 1px / 28px 14px;
+      opacity: .95;
+    }
+    .top-actions { position: absolute; top: 18px; right: 14px; display: flex; gap: 10px; z-index: 3; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.92); color: var(--ink); font-size: 17px;
+      display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+    .banner-logo {
+      max-width: 210px; max-height: 112px; object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); z-index: 2; border-radius: 14px;
+    }
+
+    /* Card principal da loja */
+    .sheet {
+      position: relative; z-index: 4; margin: -34px 12px 0; background: var(--card);
+      border-radius: 24px 24px 18px 18px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    .store-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.14); flex: 0 0 auto; background: #fff;
+    }
+    .store-meta { flex: 1; min-width: 0; }
+    .status { font-size: 12px; font-weight: 700; color: var(--ok); }
+    .status.fechada { color: var(--off); }
+    .store-name { font-size: 19px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+    .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .metrics {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+    }
+    .metric { padding: 0 6px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric strong { display: block; font-size: 13px; font-weight: 800; }
+    .metric span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Categorias (chips horizontais) */
+    .cats-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 14px 12px 6px;
+      scrollbar-width: none;
+    }
+    .cats-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex: 0 0 auto; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cat-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    /* Busca */
+    .search-wrap { padding: 8px 12px 4px; }
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--card); font-size: 14px; color: var(--ink);
+    }
+
+    /* Lista de produtos */
+    .section-title { margin: 14px 12px 8px; font-size: 16px; font-weight: 800; }
+    .prod-list { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+    .prod-card {
+      background: var(--card); border-radius: 16px; padding: 12px;
+      display: flex; gap: 12px; align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.05); cursor: pointer;
+    }
+    .prod-card.indisponivel { opacity: .55; cursor: not-allowed; }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-name { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .prod-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .prod-price { font-size: 14px; font-weight: 800; color: var(--brand); margin-top: 8px; }
+    .prod-img {
+      width: 82px; height: 82px; border-radius: 12px; object-fit: cover;
+      background: #F3F4F6; flex-shrink: 0;
+    }
+
+    /* Barra do carrinho flutuante */
+    .cart-bar {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 456px;
+      background: var(--brand); color: #fff; border: 0; border-radius: 999px;
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(225,29,42,.35); z-index: 30;
+    }
+    .cart-bar.hidden { display: none; }
+
+    /* Modais (bottom-sheet) */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 100; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.ativo { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0;
+      padding: 18px 16px 26px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h2 { font-size: 17px; font-weight: 800; }
+    .btn-close { background: none; border: 0; font-size: 24px; color: var(--muted); cursor: pointer; }
+
+    .opt-group { margin: 12px 0; }
+    .opt-title { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+    .opt-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px;
+      font-size: 14px; cursor: pointer;
+    }
+    .opt-row input { width: auto; margin-right: 8px; }
+
+    .qty-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; }
+    .qty-ctrl { display: flex; align-items: center; gap: 14px; }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+      background: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%; padding: 14px; border: 0; border-radius: 999px;
+      background: var(--brand); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+    }
+    .btn-remove { background: none; border: 0; color: var(--off); font-weight: 700; cursor: pointer; font-size: 12px; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="banner">
+      <div class="lights"></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-info" type="button" title="Horários">🕒</button>
+      </div>
+      <img class="banner-logo" id="banner-logo" src="" alt="Logo" onerror="this.style.display='none'">
+    </header>
+
+    <section class="sheet">
+      <div class="store-row">
+        <img class="avatar" id="store-avatar" src="" alt="Loja" onerror="this.style.display='none'">
+        <div class="store-meta">
+          <div class="status" id="store-status">Carregando...</div>
+          <h1 class="store-name" id="store-name">Cardápio Digital</h1>
+          <div class="store-sub" id="store-sub">Escolha seus itens favoritos</div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><strong id="m-tempo">45–70 min</strong><span>Entrega</span></div>
+        <div class="metric"><strong id="m-itens">0</strong><span>Itens</span></div>
+        <div class="metric"><strong id="m-slug">—</strong><span>Loja</span></div>
+      </div>
+    </section>
+
+    <div class="cats-bar" id="cats-bar"></div>
+
+    <div class="search-wrap">
+      <input type="search" id="busca-prod" class="search-input" placeholder="Buscar no cardápio..." oninput="renderizarProdutos()">
+    </div>
+
+    <h2 class="section-title" id="cat-title">Cardápio</h2>
+    <div class="prod-list" id="prod-list">
+      <div class="empty-state">Carregando cardápio...</div>
+    </div>
+  </div>
+
+  <!-- Barra do Carrinho -->
+  <button class="cart-bar hidden" id="cart-bar" type="button" onclick="abrirCarrinho()">
+    <span id="cart-bar-count">0 itens</span>
+    <span>Ver sacola</span>
+    <span id="cart-bar-total">R$ 0,00</span>
+  </button>
+
+  <!-- Modal Produto -->
+  <div class="modal-overlay" id="modal-prod">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="mp-nome">Produto</h2>
+        <button class="btn-close" type="button" onclick="fecharModais()">&times;</button>
+      </div>
+      <p id="mp-desc" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></p>
+
+      <div id="mp-tamanhos" class="opt-group hidden">
+        <div class="opt-title">Escolha o tamanho</div>
+        <label class="opt-row">
+          <span><input type="radio" name="mp-tam" value="Médio" checked onchange="atualizarTotalModal()"> Médio</span>
+          <strong id="mp-preco-medio">R$ 0,00</strong>
+        </label>
+        <label class="opt-row">
+          <span><input type="radio" name="mp-tam" value="Big" onchange="atualizarTotalModal()"> Big</span>
+          <strong id="mp-preco-big">R$ 0,00</strong>
+        </label>
+      </div>
+
+      <div id="mp-adicionais-box" class="opt-group hidden">
+        <div class="opt-title">Adicionais</div>
+        <div id="mp-adicionais-list"></div>
+      </div>
+
+      <div class="field">
+        <label for="mp-obs">Observação</label>
+        <input id="mp-obs" placeholder="Ex: sem cebola, bem passado...">
+      </div>
+
+      <div class="qty-row">
+        <strong>Quantidade</strong>
+        <div class="qty-ctrl">
+          <button class="qty-btn" type="button" onclick="mudarQtdModal(-1)">−</button>
+          <strong id="mp-qtd">1</strong>
+          <button class="qty-btn" type="button" onclick="mudarQtdModal(1)">+</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="mp-add-btn" type="button" onclick="adicionarAoCarrinho()">Adicionar • R$ 0,00</button>
+    </div>
+  </div>
+
+  <!-- Modal Carrinho / Checkout -->
+  <div class="modal-overlay" id="modal-cart">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Sua Sacola</h2>
+        <button class="btn-close" type="button" onclick="fecharModais()">&times;</button>
+      </div>
+
+      <div id="cart-items"></div>
+
+      <div style="margin:12px 0;font-size:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Subtotal</span><strong id="c-subtotal">R$ 0,00</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Entrega</span><strong id="c-taxa">R$ 0,00</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;"><span>Total</span><strong id="c-total">R$ 0,00</strong></div>
+      </div>
+
+      <div class="field">
+        <label for="c-nome">Seu nome</label>
+        <input id="c-nome" placeholder="Nome completo">
+      </div>
+      <div class="field">
+        <label for="c-tel">WhatsApp / Telefone</label>
+        <input id="c-tel" placeholder="(21) 99999-9999">
+      </div>
+      <div class="field">
+        <label for="c-modalidade">Modalidade</label>
+        <select id="c-modalidade" onchange="atualizarResumoCarrinho()">
+          <option value="Entrega (Delivery)">Entrega (Delivery)</option>
+          <option value="Retirada no balcão">Retirada no balcão</option>
+        </select>
+      </div>
+      <div class="field" id="c-end-box">
+        <label for="c-end">Endereço de entrega</label>
+        <input id="c-end" placeholder="Rua, número, bairro">
+      </div>
+      <div class="field">
+        <label for="c-pgto">Forma de pagamento</label>
+        <select id="c-pgto">
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão">Cartão</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="c-obs">Observação do pedido</label>
+        <textarea id="c-obs" rows="2" placeholder="Troco para quanto, ponto de referência..."></textarea>
+      </div>
+
+      <button class="btn-primary" id="btn-finalizar" type="button" onclick="finalizarPedido()">Enviar Pedido</button>
+      <div id="checkout-msg" style="margin-top:8px;font-size:13px;font-weight:700;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Horários -->
+  <div class="modal-overlay" id="modal-horarios">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Horários de funcionamento</h2>
+        <button class="btn-close" type="button" onclick="fecharModais()">&times;</button>
+      </div>
+      <div id="horarios-view"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API = "https://www-pasteldogloria.onrender.com";
+    const CATEGORIAS = [
+      { chave: "todas",    label: "Todos" },
+      { chave: "combos",   label: "Combos" },
+      { chave: "salgados", label: "Salgados" },
+      { chave: "doces",    label: "Doces" },
+      { chave: "porcoes",  label: "Porções" },
+      { chave: "bebidas",  label: "Bebidas" }
+    ];
+
+    // Descobre o tenant (slug) via URL: ?loja=slug ou /slug
+    function detectarSlug() {
+      const params = new URLSearchParams(location.search);
+      const q = params.get("loja") || params.get("tenant") || params.get("slug");
+      if (q) return q.trim().toLowerCase();
+      const seg = location.pathname.split("/").filter(Boolean)[0];
+      if (seg && !["index.html", "admin.html", "api"].includes(seg.toLowerCase())) {
+        return seg.trim().toLowerCase();
+      }
+      return "default";
+    }
+
+    const SLUG = detectarSlug();
+    const API_BASE = (new URLSearchParams(location.search).get("api") || DEFAULT_API).replace(/\/+$/, "");
+
+    let lojaInfo = {};
+    let produtos = [];
+    let adicionais = [];
+    let horarios = { dias: {}, pausas: [] };
+    let catAtiva = "todas";
+    let carrinho = [];
+
+    let prodModal = null;
+    let qtdModal = 1;
+
+    const moeda = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const normCat = c => {
+      const s = String(c || "").toLowerCase();
+      if (s.includes("combo")) return "combos";
+      if (s.includes("doce")) return "doces";
+      if (s.includes("porc")) return "porcoes";
+      if (s.includes("bebid")) return "bebidas";
+      return "salgados";
+    };
+    const resolverImg = v => {
+      const l = String(v || "").trim();
+      if (!l) return "";
+      return (/^https?:\/\//i.test(l) || l.startsWith("data:")) ? l : `${API_BASE}/${l.replace(/^\/+/, "")}`;
+    };
+
+    function renderizarCategorias() {
+      document.getElementById("cats-bar").innerHTML = CATEGORIAS.map(c =>
+        `<button class="cat-chip ${c.chave === catAtiva ? "active" : ""}" type="button" onclick="selecionarCat('${c.chave}')">${c.label}</button>`
+      ).join("");
+    }
+    function selecionarCat(chave) {
+      catAtiva = chave;
+      const obj = CATEGORIAS.find(c => c.chave === chave);
+      document.getElementById("cat-title").textContent = obj ? obj.label : "Cardápio";
+      renderizarCategorias();
+      renderizarProdutos();
+    }
+
+    function verificarLojaAberta() {
+      const agora = new Date();
+      const isoHoje = agora.toISOString().slice(0, 10);
+      const pausas = Array.isArray(horarios?.pausas) ? horarios.pausas : [];
+      if (pausas.some(p => p.data === isoHoje)) return { aberta: false, texto: "Fechada hoje (pausa)" };
+
+      const d = horarios?.dias?.[agora.getDay()] || horarios?.dias?.[String(agora.getDay())];
+      if (!d) return { aberta: true, texto: "Aberta agora" };
+      if (!d.aberta) return { aberta: false, texto: "Fechada hoje" };
+
+      const hhmm = agora.toTimeString().slice(0, 5);
+      if (d.abre && d.fecha && d.abre < d.fecha) {
+        if (hhmm < d.abre || hhmm > d.fecha) return { aberta: false, texto: `Abre às ${d.abre}` };
+      }
+      return { aberta: true, texto: `Aberta até ${d.fecha || "23:00"}` };
+    }
+
+    function renderizarHorariosModal() {
+      const dias = horarios?.dias || {};
+      const nomes = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+      let html = "";
+      for (let i = 0; i <= 6; i++) {
+        const d = dias[i] || dias[String(i)] || { nome: nomes[i], aberta: true, abre: "18:00", fecha: "23:00" };
+        html += `<div class="cart-item"><strong>${esc(d.nome || nomes[i])}</strong><span>${d.aberta ? `${d.abre} às ${d.fecha}` : "Fechada"}</span></div>`;
+      }
+      const pausas = Array.isArray(horarios?.pausas) ? horarios.pausas : [];
+      if (pausas.length) {
+        html += `<h3 style="margin:12px 0 6px;font-size:14px;">Pausas programadas</h3>`;
+        html += pausas.map(p => `<div class="cart-item"><strong>${esc(p.data)}</strong><span>${esc(p.motivo || "Pausa")}</span></div>`).join("");
+      }
+      document.getElementById("horarios-view").innerHTML = html;
+    }
+
+    document.getElementById("btn-info").onclick = () => {
+      renderizarHorariosModal();
+      document.getElementById("modal-horarios").classList.add("ativo");
+    };
+
+    async function carregarCardapio() {
+      document.getElementById("m-slug").textContent = SLUG;
+      try {
+        // 1) Tenta rota multi-tenant /api/public/:slug/cardapio
+        let res = await fetch(`${API_BASE}/api/public/${encodeURIComponent(SLUG)}/cardapio`, { cache: "no-store" });
+        // 2) Fallback para API padrão
+        if (!res.ok) res = await fetch(`${API_BASE}/api/cardapio`, { cache: "no-store" });
+        if (!res.ok) res = await fetch(`${API_BASE}/api/produtos`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Cardápio indisponível");
+        const data = await res.json();
+
+        lojaInfo = data.loja || data.tenant || {};
+        produtos = Array.isArray(data.produtos) ? data.produtos : [];
+        adicionais = Array.isArray(data.adicionais) ? data.adicionais : (Array.isArray(lojaInfo.adicionais) ? lojaInfo.adicionais : []);
+        if (lojaInfo.horarios || data.horarios) horarios = lojaInfo.horarios || data.horarios;
+
+        // Aplica tema da loja
+        if (lojaInfo.cor_primaria || lojaInfo.corPrimaria) {
+          document.documentElement.style.setProperty("--brand", lojaInfo.cor_primaria || lojaInfo.corPrimaria);
+        }
+        const nomeLoja = lojaInfo.nome || "Cardápio Digital";
+        document.title = `${nomeLoja} | Cardápio`;
+        document.getElementById("store-name").textContent = nomeLoja;
+        document.getElementById("store-sub").textContent = lojaInfo.subtitulo || lojaInfo.endereco || "Faça seu pedido online";
+        document.getElementById("m-tempo").textContent = lojaInfo.tempoEntrega || "45–70 min";
+        document.getElementById("m-itens").textContent = produtos.length;
+
+        const logo = resolverImg(lojaInfo.banner_logo_url || lojaInfo.logo_url || lojaInfo.logo || "loja-logo.jpg");
+        if (logo) {
+          const b = document.getElementById("banner-logo");
+          const a = document.getElementById("store-avatar");
+          b.src = logo; b.style.display = "block";
+          a.src = logo; a.style.display = "block";
+        }
+
+        const st = verificarLojaAberta();
+        const elSt = document.getElementById("store-status");
+        elSt.textContent = st.texto;
+        elSt.classList.toggle("fechada", !st.aberta);
+
+        renderizarCategorias();
+        renderizarProdutos();
+      } catch {
+        document.getElementById("prod-list").innerHTML = `<div class="empty-state">Não foi possível carregar o cardápio de <strong>${esc(SLUG)}</strong>.</div>`;
+      }
+    }
+
+    function renderizarProdutos() {
+      const termo = (document.getElementById("busca-prod").value || "").trim().toLowerCase();
+      const lista = produtos.filter(p => {
+        const bateCat = catAtiva === "todas" || normCat(p.categoria) === catAtiva;
+        if (!bateCat) return false;
+        if (!termo) return true;
+        return `${p.nome || ""} ${p.descricao || ""}`.toLowerCase().includes(termo);
+      });
+
+      const el = document.getElementById("prod-list");
+      if (!lista.length) {
+        el.innerHTML = `<div class="empty-state">Nenhum item encontrado.</div>`;
+        return;
+      }
+
+      el.innerHTML = lista.map((p, idx) => {
+        const disp = p.disponivel !== undefined ? Boolean(p.disponivel) : (p.ativo !== false);
+        const preco = p.temTamanhos && p.tamanhos?.medio ? `A partir de ${moeda(p.tamanhos.medio)}` : moeda(p.preco ?? p.precoBase ?? p.precoUnico ?? 0);
+        const img = resolverImg(p.imagem_url || p.imagem || "");
+        return `
+          <article class="prod-card ${disp ? "" : "indisponivel"}" onclick="${disp ? `abrirProduto('${esc(p.id)}')` : ""}">
+            <div class="prod-info">
+              <div class="prod-name">${esc(p.nome)}</div>
+              <div class="prod-desc">${esc(p.descricao || "")}</div>
+              <div class="prod-price">${disp ? preco : "Indisponível"}</div>
+            </div>
+            ${img ? `<img class="prod-img" src="${img}" alt="${esc(p.nome)}" onerror="this.style.display='none'">` : ""}
+          </article>`;
+      }).join("");
+    }
+
+    function abrirProduto(id) {
+      prodModal = produtos.find(p => String(p.id) === String(id));
+      if (!prodModal) return;
+      qtdModal = 1;
+      document.getElementById("mp-nome").textContent = prodModal.nome;
+      document.getElementById("mp-desc").textContent = prodModal.descricao || "";
+      document.getElementById("mp-obs").value = "";
+      document.getElementById("mp-qtd").textContent = "1";
+
+      const temTam = Boolean(prodModal.temTamanhos && prodModal.tamanhos);
+      document.getElementById("mp-tamanhos").classList.toggle("hidden", !temTam);
+      if (temTam) {
+        document.getElementById("mp-preco-medio").textContent = moeda(prodModal.tamanhos.medio || 0);
+        document.getElementById("mp-preco-big").textContent = moeda(prodModal.tamanhos.big || 0);
+      }
+
+      const adicsAtivos = adicionais.filter(a => a.ativo !== false);
+      const boxAdic = document.getElementById("mp-adicionais-box");
+      if (adicsAtivos.length && ["salgados","doces"].includes(normCat(prodModal.categoria))) {
+        boxAdic.classList.remove("hidden");
+        document.getElementById("mp-adicionais-list").innerHTML = adicsAtivos.map((a, i) => `
+          <label class="opt-row">
+            <span><input type="checkbox" class="mp-adic-chk" data-idx="${i}" onchange="atualizarTotalModal()"> ${esc(a.nome)}</span>
+            <strong>+${moeda(a.preco || a.valor || 0)}</strong>
+          </label>`).join("");
+      } else {
+        boxAdic.classList.add("hidden");
+      }
+
+      atualizarTotalModal();
+      document.getElementById("modal-prod").classList.add("ativo");
+    }
+
+    function mudarQtdModal(delta) {
+      qtdModal = Math.max(1, qtdModal + delta);
+      document.getElementById("mp-qtd").textContent = qtdModal;
+      atualizarTotalModal();
+    }
+
+    function calcularPrecoUnitModal() {
+      if (!prodModal) return 0;
+      let base = Number(prodModal.preco ?? prodModal.precoBase ?? prodModal.precoUnico ?? 0);
+      if (prodModal.temTamanhos && prodModal.tamanhos) {
+        const tam = document.querySelector('input[name="mp-tam"]:checked')?.value || "Médio";
+        base = Number(tam === "Big" ? prodModal.tamanhos.big : prodModal.tamanhos.medio) || base;
+      }
+      const adicsAtivos = adicionais.filter(a => a.ativo !== false);
+      document.querySelectorAll(".mp-adic-chk:checked").forEach(chk => {
+        const a = adicsAtivos[Number(chk.dataset.idx)];
+        if (a) base += Number(a.preco || a.valor || 0);
+      });
+      return base;
+    }
+
+    function atualizarTotalModal() {
+      const total = calcularPrecoUnitModal() * qtdModal;
+      document.getElementById("mp-add-btn").textContent = `Adicionar • ${moeda(total)}`;
+    }
+
+    function adicionarAoCarrinho() {
+      if (!prodModal) return;
+      const tam = prodModal.temTamanhos ? (document.querySelector('input[name="mp-tam"]:checked')?.value || "Médio") : "UNICO";
+      const adicsAtivos = adicionais.filter(a => a.ativo !== false);
+      const selecionados = Array.from(document.querySelectorAll(".mp-adic-chk:checked"))
+        .map(chk => adicsAtivos[Number(chk.dataset.idx)]?.nome).filter(Boolean);
+      const unit = calcularPrecoUnitModal();
+
+      carrinho.push({
+        id: prodModal.id,
+        nome: prodModal.nome,
+        tamanho: tam,
+        adicionais: selecionados,
+        obs: document.getElementById("mp-obs").value.trim(),
+        qtd: qtdModal,
+        unit,
+        total: unit * qtdModal
+      });
+      atualizarBarraCarrinho();
+      fecharModais();
+    }
+
+    function atualizarBarraCarrinho() {
+      const bar = document.getElementById("cart-bar");
+      const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
+      const total = carrinho.reduce((s, i) => s + i.total, 0);
+      bar.classList.toggle("hidden", qtd === 0);
+      document.getElementById("cart-bar-count").textContent = `${qtd} ${qtd === 1 ? "item" : "itens"}`;
+      document.getElementById("cart-bar-total").textContent = moeda(total);
+    }
+
+    function abrirCarrinho() {
+      document.getElementById("checkout-msg").textContent = "";
+      renderizarItensCarrinho();
+      atualizarResumoCarrinho();
+      document.getElementById("modal-cart").classList.add("ativo");
+    }
+
+    function renderizarItensCarrinho() {
+      document.getElementById("cart-items").innerHTML = carrinho.map((i, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${i.qtd}x ${esc(i.nome)}</strong>${i.tamanho !== "UNICO" ? ` (${esc(i.tamanho)})` : ""}
+            ${i.adicionais.length ? `<div style="font-size:11px;color:var(--muted);">+${esc(i.adicionais.join(", "))}</div>` : ""}
+            ${i.obs ? `<div style="font-size:11px;color:var(--muted);">Obs: ${esc(i.obs)}</div>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <strong>${moeda(i.total)}</strong><br>
+            <button class="btn-remove" type="button" onclick="removerItemCarrinho(${idx})">Remover</button>
+          </div>
+        </div>`).join("") || `<div class="empty-state">Sua sacola está vazia.</div>`;
+    }
+
+    function removerItemCarrinho(idx) {
+      carrinho.splice(idx, 1);
+      atualizarBarraCarrinho();
+      renderizarItensCarrinho();
+      atualizarResumoCarrinho();
+      if (!carrinho.length) fecharModais();
+    }
+
+    function atualizarResumoCarrinho() {
+      const mod = document.getElementById("c-modalidade").value;
+      const isEntrega = mod.includes("Entrega");
+      document.getElementById("c-end-box").classList.toggle("hidden", !isEntrega);
+      const subtotal = carrinho.reduce((s, i) => s + i.total, 0);
+      const taxa = isEntrega ? Number(lojaInfo.taxaBase || 0) : 0;
+      document.getElementById("c-subtotal").textContent = moeda(subtotal);
+      document.getElementById("c-taxa").textContent = moeda(taxa);
+      document.getElementById("c-total").textContent = moeda(subtotal + taxa);
+    }
+
+    async function finalizarPedido() {
+      const msg = document.getElementById("checkout-msg");
+      if (!carrinho.length) return;
+      const clienteNome = document.getElementById("c-nome").value.trim();
+      if (!clienteNome) { msg.style.color = "var(--off)"; msg.textContent = "Informe seu nome."; return; }
+
+      const tipoEntrega = document.getElementById("c-modalidade").value;
+      const subtotal = carrinho.reduce((s, i) => s + i.total, 0);
+      const taxaEntrega = tipoEntrega.includes("Entrega") ? Number(lojaInfo.taxaBase || 0) : 0;
+      const payload = {
+        slug: SLUG,
+        clienteNome,
+        telefone: document.getElementById("c-tel").value.trim(),
+        tipoEntrega,
+        endereco: document.getElementById("c-end").value.trim(),
+        pagamento: document.getElementById("c-pgto").value,
+        obs: document.getElementById("c-obs").value.trim(),
+        itens: carrinho,
+        subtotal,
+        taxaEntrega,
+        total: subtotal + taxaEntrega
+      };
+
+      const btn = document.getElementById("btn-finalizar");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      try {
+        let res = await fetch(`${API_BASE}/api/public/${encodeURIComponent(SLUG)}/pedidos`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          res = await fetch(`${API_BASE}/api/pedidos`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+          });
+        }
+        if (!res.ok) throw new Error("Erro ao enviar");
+
+        msg.style.color = "var(--ok)";
+        msg.textContent = "Pedido enviado com sucesso!";
+        carrinho = [];
+        atualizarBarraCarrinho();
+        setTimeout(() => { fecharModais(); }, 1500);
+      } catch {
+        msg.style.color = "var(--off)";
+        msg.textContent = "Não foi possível enviar o pedido. Tente novamente.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar Pedido";
+      }
+    }
+
+    function fecharModais() {
+      document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("ativo"));
+    }
+
+    carregarCardapio();
+  </script>
+</body>
+</html>
